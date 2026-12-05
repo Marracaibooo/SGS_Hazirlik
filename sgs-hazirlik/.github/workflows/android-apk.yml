@@ -1,0 +1,45 @@
+# Telefona doğrudan kurulabilen deneme APK'sı (imzasız hata ayıklama sürümü). Sır gerektirmez.
+# Çalıştırma: GitHub > Actions > "Android deneme APK" > Run workflow. Bitince çalıştırma sayfasının altındaki
+# "deneme-apk" dosyasını telefona indir, aç; Android "bilinmeyen kaynaklardan yükleme" iznini ister.
+# Google Play'e yüklenecek imzalı dosya için "Android AAB" iş akışını kullanın.
+name: Android deneme APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Bağımlılıklar
+        run: npm ci
+
+      - name: Web paketini derle ve Android projesine kopyala
+        run: |
+          npm run build
+          npx cap sync android
+
+      - name: Deneme APK'sı derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deneme-apk
+          path: android/app/build/outputs/apk/debug/*.apk

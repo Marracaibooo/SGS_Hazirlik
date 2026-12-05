@@ -1,0 +1,9 @@
+# Web sürümü: Netlify bu depoyu bağlayınca her güncellemede www/ klasörünü derleyip yayınlar.
+[build]
+  command = "npm run build"
+  publish = "www"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
